@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sahayak AI Tutor</title>
+<meta name="description" content="AI teaching assistant for every school subject: tutor chat, quizzes, flashcards and lesson plans.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top wrap">
+  <div class="top-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">स</div>
+      <div><h1>Sahayak</h1><small>AI teaching assistant for every subject</small></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Tools">
+      <button role="tab" id="tab-tutor" aria-selected="true" data-view="tutor">Ask the Tutor</button>
+      <button role="tab" id="tab-quiz" aria-selected="false" data-view="quiz">Quiz Me</button>
+      <button role="tab" id="tab-cards" aria-selected="false" data-view="cards">Flashcards</button>
+      <button role="tab" id="tab-plan" aria-selected="false" data-view="plan">Lesson Planner</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <aside class="rail">
+    <div>
+      <p class="label">Subject</p>
+      <div class="subjects" id="subjects"></div>
+    </div>
+    <div class="field">
+      <label for="grade">Class / Grade</label>
+      <select id="grade"></select>
+    </div>
+    <div class="field">
+      <label for="board">Curriculum</label>
+      <select id="board">
+        <option>CBSE</option><option>ICSE</option><option>State Board</option><option>IB</option><option>Cambridge IGCSE</option><option>US Common Core</option><option>Any</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="lang">Answer language</label>
+      <select id="lang">
+        <option>English</option><option>Hindi</option><option>Hinglish (simple mix)</option><option>Bengali</option><option>Tamil</option><option>Telugu</option><option>Marathi</option><option>Spanish</option><option>French</option>
+      </select>
+    </div>
+    <div class="ai-status" id="aiStatus"><span class="dot"></span><b>Connecting to AI…</b><br>Examples are shown until it's ready.</div>
+  </aside>
+
+  <section class="sheet" aria-live="polite">
+    <!-- TUTOR -->
+    <div id="view-tutor" class="view">
+      <div class="sheet-head">
+        <div class="grow">
+          <h2>Ask the Tutor</h2>
+          <p>Ask any question, paste a problem, or add a photo of your homework. Pick how you want help.</p>
+        </div>
+        <span class="pill" id="ctxPill">Mathematics · Class 8</span>
+      </div>
+      <div class="sheet-body">
+        <div class="modes" role="group" aria-label="Help style" id="modes"></div>
+        <div class="chat" id="chat"></div>
+        <div class="starters" id="starters"></div>
+        <div id="attachChip" class="attach-chip" hidden></div>
+        <form class="composer" id="composer">
+          <label class="iconbtn" id="photoBtn" title="Add a photo of a question" hidden>
+            <svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <input type="file" id="photo" accept="image/*" hidden>
+          </label>
+          <textarea id="ask" rows="1" placeholder="Type your question… (Enter to send, Shift+Enter for new line)" aria-label="Your question"></textarea>
+          <button class="btn" type="submit" id="sendBtn">Send</button>
+          <button class="btn ghost" type="button" id="stopBtn" hidden>Stop</button>
+        </form>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <span class="note">Tip: "Hint only" mode never gives the final answer straight away.</span>
+          <button class="btn ghost small" type="button" id="clearChat">New conversation</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="view-quiz" class="view" hidden>
+      <div class="sheet-head">
+        <div class="grow"><h2>Quiz Me</h2><p>Generate a multiple-choice quiz on any topic. Every answer comes with an explanation.</p></div>
+      </div>
+      <div class="sheet-body">
+        <form class="row" id="quizForm">
+          <div class="field" style="flex:3 1 240px"><label for="quizTopic">Topic</label><input type="text" id="quizTopic" value="Linear equations in one variable"></div>
+          <div class="field"><label for="quizN">Questions</label><select id="quizN"><option>5</option><option>10</option><option>15</option></select></div>
+          <div class="field"><label for="quizDiff">Difficulty</label><select id="quizDiff"><option>Easy</option><option selected>Medium</option><option>Hard</option><option>Olympiad</option></select></div>
+          <button class="btn" id="quizBtn">Make quiz</button>
+        </form>
+        <p class="err" id="quizErr" hidden></p>
+        <div id="quizOut"></div>
+      </div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div id="view-cards" class="view" hidden>
+      <div class="sheet-head">
+        <div class="grow"><h2>Flashcards</h2><p>Turn a chapter into revision cards. Tap a card to flip it.</p></div>
+      </div>
+      <div class="sheet-body">
+        <form class="row" id="cardForm">
+          <div class="field" style="flex:3 1 240px"><label for="cardTopic">Chapter or topic</label><input type="text" id="cardTopic" value="Photosynthesis"></div>
+          <div class="field"><label for="cardN">Cards</label><select id="cardN"><option>8</option><option selected>12</option><option>20</option></select></div>
+          <button class="btn" id="cardBtn">Make cards</button>
+        </form>
+        <p class="err" id="cardErr" hidden></p>
+        <div id="cardOut"></div>
+      </div>
+    </div>
+
+    <!-- LESSON PLAN -->
+    <div id="view-plan" class="view" hidden>
+      <div class="sheet-head">
+        <div class="grow"><h2>Lesson Planner</h2><p>For teachers: a ready-to-teach plan with objectives, activities, differentiation and an exit ticket.</p></div>
+      </div>
+      <div class="sheet-body">
+        <form id="planForm" style="display:flex;flex-direction:column;gap:12px">
+          <div class="row">
+            <div class="field" style="flex:3 1 240px"><label for="planTopic">Lesson topic</label><input type="text" id="planTopic" value="Fractions on a number line"></div>
+            <div class="field"><label for="planMins">Duration (min)</label><input type="number" id="planMins" value="40" min="15" max="180" step="5"></div>
+            <div class="field"><label for="planStyle">Approach</label><select id="planStyle"><option>Activity-based</option><option>Inquiry / experiment</option><option>Direct instruction</option><option>Flipped classroom</option><option>Project-based</option></select></div>
+          </div>
+          <div class="field"><label for="planNotes">Anything to include? (optional)</label><textarea id="planNotes" rows="2" placeholder="e.g. 35 students, mixed ability, no projector, include a group activity"></textarea></div>
+          <div><button class="btn" id="planBtn">Write lesson plan</button> <button class="btn ghost" type="button" id="planStop" hidden>Stop</button></div>
+        </form>
+        <p class="err" id="planErr" hidden></p>
+        <div id="planOut"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">Sahayak is powered by Claude. AI can make mistakes, so check important facts with your textbook or teacher.</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
